@@ -1,7 +1,7 @@
 const profils = {
 
   "+33600000000": {
-    nom: "Prénom de ta femme",
+    nom: "Iness",
     activite: "Spécialiste cils & strass dentaire",
     ville: "Valence",
 
