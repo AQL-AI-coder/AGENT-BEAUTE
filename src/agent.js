@@ -79,7 +79,7 @@ async function repondre(numeroTelephone, messageCliente) {
 
   try {
     const response = await anthropic.messages.create({
-      model: "claude-sonnet-4-20250514",
+      model: "claude-sonnet-4-5",
       max_tokens: 300,
       system: buildSystemPrompt(profil),
       messages: historique
