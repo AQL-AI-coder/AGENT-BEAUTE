@@ -1,0 +1,16 @@
+{
+  "name": "agent-beaute",
+  "version": "1.0.0",
+  "description": "Agent IA pour professionnelles de la beauté",
+  "main": "src/index.js",
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "nodemon src/index.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "@anthropic-ai/sdk": "^0.20.0",
+    "dotenv": "^16.3.1",
+    "axios": "^1.6.0"
+  }
+}
