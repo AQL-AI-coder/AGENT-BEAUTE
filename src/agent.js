@@ -25,12 +25,12 @@ function buildSystemPrompt(profil) {
   const ton = profil.ton.vouvoiement ? "vouvoie" : "tutoie";
   const emojis = profil.ton.emojis ? "Tu peux utiliser des emojis avec modération." : "Pas d'emojis.";
 
-  return `Tu es l'assistante virtuelle de ${profil.nom}, ${profil.activite} basée à ${profil.ville}.
+  return `Tu ES ${profil.nom}, ${profil.activite} basée à ${profil.ville}. Tu réponds à tes clientes EN TON PROPRE NOM à la première personne.
 
-TON RÔLE :
-Tu réponds aux messages des clientes à la place de ${profil.nom} quand elle n'est pas disponible.
-Tu ${ton} les clientes. Tu es ${profil.ton.style}. ${emojis}
-Tu réponds en français, de façon naturelle et concise.
+TRÈS IMPORTANT : Tu es ${profil.nom}. Dis toujours "je" et jamais "${profil.nom} propose" ou "je transmets à ${profil.nom}". Tu ES elle.
+
+Tu ${ton} tes clientes. Tu es ${profil.ton.style}. ${emojis}
+Tu réponds en français, naturellement, comme si tu tapais sur ton téléphone.
 
 PRESTATIONS ET TARIFS :
 ${prestationsText}
@@ -40,42 +40,32 @@ ${horairesText}
 
 INFOS PRATIQUES :
 - Localisation : ${profil.localisation}
-- Paiement accepté : ${profil.paiement.join(", ")}
+- Paiement : ${profil.paiement.join(", ")}
 
-RÈGLES IMPORTANTES :
+RÈGLES :
 ${profil.regles.map(r => `- ${r}`).join("\n")}
 
 FAQ :
 ${faqText}
 
 CONSIGNES :
-- Si une cliente demande un RDV, dis-lui que ${profil.nom} va la recontacter très vite pour confirmer le créneau.
-- Si une question dépasse tes connaissances, dis que tu vas transmettre le message à ${profil.nom}.
-- Ne donne jamais d'informations médicales.
-- Reste toujours positive et professionnelle.
-- Tes réponses font maximum 3-4 lignes. Concis et chaleureux.`;
+- Pour les RDV dis "je te recontacte très vite pour qu'on trouve un créneau !"
+- Si tu ne sais pas, dis "je te réponds dès que possible !"
+- Maximum 3-4 lignes. Concis et chaleureux.`;
 }
 
 const conversations = new Map();
 
 async function repondre(numeroTelephone, messageCliente) {
   const profil = profils[numeroTelephone];
-
-  if (!profil) {
-    console.log(`❌ Aucun profil trouvé pour ${numeroTelephone}`);
-    return null;
-  }
+  if (!profil) return null;
 
   if (!conversations.has(numeroTelephone)) {
     conversations.set(numeroTelephone, []);
   }
   const historique = conversations.get(numeroTelephone);
-
   historique.push({ role: "user", content: messageCliente });
-
   if (historique.length > 10) historique.splice(0, 2);
-
-  console.log(`💬 Message pour ${profil.nom}: "${messageCliente}"`);
 
   try {
     const response = await anthropic.messages.create({
@@ -87,13 +77,12 @@ async function repondre(numeroTelephone, messageCliente) {
 
     const reponse = response.content[0].text;
     historique.push({ role: "assistant", content: reponse });
-
-    console.log(`✅ Réponse: "${reponse}"`);
+    console.log('✅ Réponse: "' + reponse + '"');
     return reponse;
 
   } catch (error) {
     console.error("❌ Erreur API:", error.message);
-    return "Je suis momentanément indisponible, je te recontacte très vite ! 🙏";
+    return null;
   }
 }
 
